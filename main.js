@@ -8,7 +8,8 @@ function closeMenu() {
 }
 
 function updateCurrentLink() {
-  const destination = location.hash || '#home';
+  const hashes = [...menuLinks].map(link => link.hash);
+  const destination = hashes.includes(location.hash) ? location.hash : '#home';
   for (const link of menuLinks) {
     if (link.hash === destination) {
       link.setAttribute('aria-current', 'location');
@@ -43,10 +44,15 @@ function closeMenuOutside(event) {
 
 document.addEventListener('pointerdown', closeMenuOutside);
 document.addEventListener('focusin', closeMenuOutside);
-mobileMenu.addEventListener('change', () => {
+function onMenuMediaChange() {
   if (mobileMenu.matches && menu.contains(document.activeElement)) menuToggle.focus();
   closeMenu();
-});
+}
+if (mobileMenu.addEventListener) {
+  mobileMenu.addEventListener('change', onMenuMediaChange);
+} else if (mobileMenu.addListener) {
+  mobileMenu.addListener(onMenuMediaChange);
+}
 window.addEventListener('hashchange', updateCurrentLink);
 updateCurrentLink();
 
@@ -56,6 +62,7 @@ const play = song.querySelector('.song-play');
 const mute = song.querySelector('.song-mute');
 const switchTrack = song.querySelector('.song-switch');
 const time = song.querySelector('.song-time');
+const subtitle = song.querySelector('.song-label p');
 const progressStops = song.querySelectorAll('#wave-progress stop');
 
 const clip = {
@@ -115,9 +122,19 @@ switchTrack.addEventListener('click', () => {
   const isFull = track === full;
   audio.src = track.src;
   song.toggleAttribute('data-full', isFull);
-  switchTrack.textContent = isFull ? 'Listen to our theme song' : 'Listen to the full song';
+  switchTrack.textContent = isFull ? 'Back to the short clip' : 'Listen to the full song';
+  subtitle.textContent = isFull ? 'The full theme song' : 'Listen to our theme song';
   updatePlayback();
   updateTime();
+  audio.play().catch(updatePlayback);
+});
+
+audio.addEventListener('error', () => {
+  time.innerHTML = '';
+  const link = document.createElement('a');
+  link.href = track.src;
+  link.textContent = 'Open the song';
+  time.append(link);
 });
 
 for (const event of ['timeupdate', 'durationchange', 'emptied', 'ended']) {
