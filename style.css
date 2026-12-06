@@ -24,6 +24,9 @@ h3 { font-size: clamp(2.25rem, 3.1vw, 3rem); line-height: 1.05; }
 a { color: inherit; text-underline-offset: .22em; }
 button, select { font: inherit; }
 button { cursor: pointer; }
+a, button, select { touch-action: manipulation; }
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: .4rem; background: var(--gold); color: var(--navy); font-weight: 700; }
+.skip-link:focus { top: 1rem; }
 :focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 4px; }
 [tabindex="-1"]:focus-visible { outline-offset: -4px; }
 section, #music { scroll-margin-block-start: 1rem; }
